@@ -29,7 +29,7 @@ import (
 )
 
 // The REALITY server accepts every client fingerprint by default: a Client
-// Hello that offers no X25519MLKEM768 at all ("ios", "edge") authenticates
+// Hello that offers no X25519MLKEM768 at all ("ios") authenticates
 // with its X25519 key share. require-mlkem accepts only hellos that
 // authenticate through X25519MLKEM768.
 func TestInboundVless_RealityClientFingerprints(t *testing.T) {
@@ -41,7 +41,7 @@ func TestInboundVless_RealityClientFingerprints(t *testing.T) {
 		{fingerprint: "firefox", hybrid: true},
 		{fingerprint: "safari", hybrid: true},
 		{fingerprint: "ios"},
-		{fingerprint: "edge"},
+		{fingerprint: "edge", hybrid: true},
 	}
 	for _, requireMLKEM := range []bool{false, true} {
 		for _, testCase := range testCases {
