@@ -292,6 +292,9 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 
 	_ = resp.Body.Close()
 
+	// the first answer's delay, which a second that does not come leaves
+	// (mihomo-proxy-ros core_patches/url_test)
+	elapsed := time.Since(start)
 	if unifiedDelay {
 		second := time.Now()
 		var ignoredErr error
@@ -300,7 +303,7 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 		if ignoredErr == nil {
 			resp = secondResp
 			_ = resp.Body.Close()
-			start = second
+			elapsed = time.Since(second)
 		} else {
 			if strings.HasPrefix(url, "http://") {
 				log.Errorln("%s failed to get the second response from %s: %v", p.Name(), url, ignoredErr)
@@ -313,7 +316,7 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 		check.status = resp.StatusCode
 	}
 	satisfied = resp != nil && (expectedStatus == nil || expectedStatus.Check(uint16(resp.StatusCode)))
-	t = uint16(time.Since(start) / time.Millisecond)
+	t = uint16(elapsed / time.Millisecond)
 	if t == 0 {
 		// a zero delay means a failed test to callers, so report a test
 		// that completed in under a millisecond as 1 ms
