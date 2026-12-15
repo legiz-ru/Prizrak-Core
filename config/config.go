@@ -1705,8 +1705,8 @@ func parseFakeIPRules(rawRules []string, ruleProviders map[string]P.RuleProvider
 			return nil, fmt.Errorf("dns.fake-ip-filter[%d] [%s] error: %w", idx, line, err)
 		}
 
-		if !isDomainRule(parsed.RuleType()) && parsed.RuleType() != C.MATCH {
-			return nil, fmt.Errorf("dns.fake-ip-filter[%d] [%s] error: rule type '%s' not supported, only domain-based rules allowed", idx, line, tp)
+		if !isDomainRule(parsed.RuleType()) && parsed.RuleType() != C.MATCH && parsed.RuleType() != C.SrcIPCIDR {
+			return nil, fmt.Errorf("dns.fake-ip-filter[%d] [%s] error: rule type '%s' not supported, only domain-based rules and SRC-IP-CIDR allowed", idx, line, tp)
 		}
 
 		rules = append(rules, parsed)

@@ -290,6 +290,8 @@ dns:
     - DOMAIN,www.baidu.com,real-ip
     - DOMAIN-SUFFIX,qq.com,real-ip
     - DOMAIN-SUFFIX,jd.com,fake-ip
+    # Prizrak: SRC-IP-CIDR matches the LAN client that sent the DNS query (DNS listener only)
+    - SRC-IP-CIDR,192.168.1.50/32,real-ip
     - MATCH,fake-ip # 最后 fake-ip or real-ip
 
   # 配置fake-ip-filter的匹配模式，默认为blacklist，即如果匹配成功不返回fake-ip
