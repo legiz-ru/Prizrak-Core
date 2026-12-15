@@ -200,7 +200,7 @@ func TestCoalesceDialsRecoversAfterAbandonedDial(t *testing.T) {
 		}, func(ctx context.Context, c net.Conn, _ bool) (net.Conn, error) {
 			tc := tls.Client(c, &tls.Config{NextProtos: []string{"h2"}, InsecureSkipVerify: true})
 			return tc, tc.HandshakeContext(ctx)
-		}, nil, nil, 0, nil)
+		}, nil, nil, 0, 0, nil)
 	})()
 	closeTransport(t, rt)
 
@@ -396,7 +396,7 @@ func TestCoalesceDialsXHTTPClientModes(t *testing.T) {
 				}, func(ctx context.Context, c net.Conn, _ bool) (net.Conn, error) {
 					tc := tls.Client(c, &tls.Config{NextProtos: []string{"h2"}, InsecureSkipVerify: true})
 					return tc, tc.HandshakeContext(ctx)
-				}, nil, nil, 0, nil)
+				}, nil, nil, 0, 0, nil)
 			}
 			client, err := NewClient(&Config{
 				Host:        "example.com",

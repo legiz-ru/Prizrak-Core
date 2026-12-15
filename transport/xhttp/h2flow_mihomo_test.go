@@ -33,7 +33,7 @@ func newMihomoTransport(addr string, opts *H2FlowOptions) mhttp.RoundTripper {
 			return (&net.Dialer{}).DialContext(ctx, "tcp", addr)
 		},
 		func(ctx context.Context, c net.Conn, isH2 bool) (net.Conn, error) { return c, nil },
-		nil, nil, 0, opts,
+		nil, nil, 0, 0, opts,
 	)
 }
 

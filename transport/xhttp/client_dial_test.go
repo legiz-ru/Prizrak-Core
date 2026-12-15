@@ -19,7 +19,7 @@ import (
 // CoalesceDials on.
 func h2CoalescedTransport(dialRaw DialRawFunc, wrapTLS WrapTLSFunc) http.RoundTripper {
 	return CoalesceDials(func() http.RoundTripper {
-		return NewTransport(dialRaw, wrapTLS, nil, nil, 0, nil)
+		return NewTransport(dialRaw, wrapTLS, nil, nil, 0, 0, nil)
 	})()
 }
 

@@ -155,10 +155,12 @@ func (c *PacketUpWriter) Close() error {
 	return nil
 }
 
-// NewTransport builds the XHTTP round tripper. h2Flow is the xhttp-opts
-// h2-flow block: in h2 mode it can put the HTTP/2 flow governor on dialed
-// connections and set the HTTP/2 receive windows; h3 and http/1.1 ignore it.
-func NewTransport(dialRaw DialRawFunc, wrapTLS WrapTLSFunc, dialQUIC DialQUICFunc, alpn []string, keepAlivePeriod time.Duration, h2Flow *H2FlowOptions) http.RoundTripper {
+// NewTransport builds the XHTTP round tripper. h2MaxReceiveBufferPerStream
+// is xhttp-opts max-receive-buffer-per-stream, the HTTP/2 stream receive
+// window (0 is the default). h2Flow is the xhttp-opts h2-flow block: in h2
+// mode it can put the HTTP/2 flow governor on dialed connections, and its
+// windows, when set, take precedence; h3 and http/1.1 ignore both.
+func NewTransport(dialRaw DialRawFunc, wrapTLS WrapTLSFunc, dialQUIC DialQUICFunc, alpn []string, keepAlivePeriod time.Duration, h2MaxReceiveBufferPerStream int, h2Flow *H2FlowOptions) http.RoundTripper {
 	if len(alpn) == 1 && alpn[0] == "h3" { // `alpn: [h3]` means using h3 mode
 		if keepAlivePeriod == 0 {
 			keepAlivePeriod = QuicgoH3KeepAlivePeriod
@@ -211,7 +213,8 @@ func NewTransport(dialRaw DialRawFunc, wrapTLS WrapTLSFunc, dialQUIC DialQUICFun
 	protocols := new(http.Protocols)
 	protocols.SetUnencryptedHTTP2(true)
 	http2Config := &http.HTTP2Config{
-		SendPingTimeout: keepAlivePeriod,
+		MaxReceiveBufferPerStream: h2MaxReceiveBufferPerStream,
+		SendPingTimeout:           keepAlivePeriod,
 	}
 	h2Flow.apply(http2Config)
 	governed := h2Flow.governed()

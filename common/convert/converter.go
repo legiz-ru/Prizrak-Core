@@ -117,7 +117,12 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 					hysteria2["password"] = auth
 				}
 			} else if auth := urlHysteria2.User.String(); auth != "" {
-				hysteria2["password"] = auth
+				// URI userinfo is percent-encoded; authentication expects the original bytes.
+				decoded, err := url.PathUnescape(auth)
+				if err != nil {
+					continue
+				}
+				hysteria2["password"] = decoded
 			}
 			// fm: the finalmask of the Xray-core fork's hysteria2 (the
 			// salamander and udphop masks, quicParams), as Remnawave links it.
