@@ -68,9 +68,9 @@ func TestInboundVless_RealityClientFingerprints(t *testing.T) {
 
 // min-client-ver and max-client-ver are off unless set, so a client that
 // sends an old REALITY version such as 1.8.2 (plain mihomo) is accepted; set,
-// they bound the version of every client, ours (26.11.10) included.
+// they bound the version of every client, ours (26.12.31) included.
 func TestInboundVless_RealityClientVersion(t *testing.T) {
-	ourVersion := [3]byte{26, 11, 10}
+	ourVersion := [3]byte{26, 12, 31}
 	testCases := []struct {
 		name     string
 		min, max string
@@ -81,10 +81,10 @@ func TestInboundVless_RealityClientVersion(t *testing.T) {
 		{name: "0.0.0 without bounds", version: [3]byte{0, 0, 0}, accepted: true},
 		{name: "1.8.2 below min", min: "26.3.27", version: [3]byte{1, 8, 2}},
 		{name: "1.8.2 at min", min: "1.8.2", version: [3]byte{1, 8, 2}, accepted: true},
-		{name: "26.11.10 at min", min: "26.11.10", version: ourVersion, accepted: true},
-		{name: "26.11.10 below min", min: "26.11.11", version: ourVersion},
-		{name: "26.11.10 at max", max: "26.11.10", version: ourVersion, accepted: true},
-		{name: "26.11.10 above max", max: "26.11.9", version: ourVersion},
+		{name: "26.12.31 at min", min: "26.12.31", version: ourVersion, accepted: true},
+		{name: "26.12.31 below min", min: "26.12.32", version: ourVersion},
+		{name: "26.12.31 at max", max: "26.12.31", version: ourVersion, accepted: true},
+		{name: "26.12.31 above max", max: "26.12.30", version: ourVersion},
 	}
 	for _, testCase := range testCases {
 		testCase := testCase
@@ -102,16 +102,16 @@ func TestInboundVless_RealityClientVersion(t *testing.T) {
 		})
 	}
 
-	// Our client sends 26.11.10.
+	// Our client sends 26.12.31.
 	t.Run("our client", func(t *testing.T) {
 		for _, bounds := range []struct {
 			min, max string
 			accepted bool
 		}{
-			{min: "26.11.10", accepted: true},
-			{max: "26.11.10", accepted: true},
-			{min: "26.11.11"},
-			{max: "26.11.9"},
+			{min: "26.12.31", accepted: true},
+			{max: "26.12.31", accepted: true},
+			{min: "26.12.32"},
+			{max: "26.12.30"},
 		} {
 			reality := realityGateConfig()
 			reality.MinClientVersion = bounds.min

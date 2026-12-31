@@ -45,11 +45,22 @@ func TestRealityChromeClientHelloPreservesFingerprint(t *testing.T) {
 	}
 
 	plainSessionID := decryptRealitySessionID(t, hello, privateKey)
-	if got, want := [3]byte(plainSessionID[:3]), [3]byte{26, 11, 10}; got != want {
+	if got, want := [3]byte(plainSessionID[:3]), [3]byte{26, 12, 31}; got != want {
 		t.Fatalf("REALITY compatibility version = %v, want %v", got, want)
 	}
 	if plainSessionID[3] != 0 {
 		t.Fatalf("REALITY reserved version byte = %d, want 0", plainSessionID[3])
+	}
+}
+
+// reality-opts client-ver replaces the default version in the session ID.
+func TestRealityClientVersionOverride(t *testing.T) {
+	hello, privateKey := captureRealityClientHello(t, utls.HelloFirefox_Auto, func(c *RealityConfig) {
+		c.ClientVersion = [3]byte{26, 3, 27}
+	})
+	plainSessionID := decryptRealitySessionID(t, hello, privateKey)
+	if got, want := [3]byte(plainSessionID[:3]), [3]byte{26, 3, 27}; got != want {
+		t.Fatalf("REALITY client version = %v, want %v", got, want)
 	}
 }
 
@@ -151,7 +162,7 @@ func assertClientHelloShape(t *testing.T, baseline, hello *utls.PubClientHelloMs
 	}
 }
 
-func captureRealityClientHello(t *testing.T, fingerprint utls.ClientHelloID) (*utls.PubClientHelloMsg, *ecdh.PrivateKey) {
+func captureRealityClientHello(t *testing.T, fingerprint utls.ClientHelloID, configure ...func(*RealityConfig)) (*utls.PubClientHelloMsg, *ecdh.PrivateKey) {
 	t.Helper()
 	privateKey, err := ecdh.X25519().GenerateKey(rand.Reader)
 	if err != nil {
@@ -168,9 +179,11 @@ func captureRealityClientHello(t *testing.T, fingerprint utls.ClientHelloID) (*u
 
 	result := make(chan error, 1)
 	go func() {
-		_, err := GetRealityConn(context.Background(), client, fingerprint, "example.com", &RealityConfig{
-			PublicKey: privateKey.PublicKey(),
-		})
+		config := &RealityConfig{PublicKey: privateKey.PublicKey()}
+		for _, f := range configure {
+			f(config)
+		}
+		_, err := GetRealityConn(context.Background(), client, fingerprint, "example.com", config)
 		result <- err
 	}()
 

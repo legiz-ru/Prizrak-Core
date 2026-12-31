@@ -104,3 +104,26 @@ func equalBytes(a, b []byte) bool {
 	}
 	return true
 }
+
+func TestRealityOptionsParseClientVer(t *testing.T) {
+	publicKey := base64.RawURLEncoding.EncodeToString(make([]byte, 32))
+	config, err := RealityOptions{PublicKey: publicKey, ClientVer: "26.3.27"}.Parse()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if config.ClientVersion != [3]byte{26, 3, 27} {
+		t.Fatalf("ClientVersion = %v, want [26 3 27]", config.ClientVersion)
+	}
+	config, err = RealityOptions{PublicKey: publicKey}.Parse()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if config.ClientVersion != [3]byte{} {
+		t.Fatalf("ClientVersion = %v, want the default (zero)", config.ClientVersion)
+	}
+	for _, bad := range []string{"26.3", "26.3.27.1", "26.3.256", "a.b.c", "0.0.0", "-1.2.3"} {
+		if _, err := (RealityOptions{PublicKey: publicKey, ClientVer: bad}).Parse(); err == nil {
+			t.Fatalf("client-ver %q was accepted", bad)
+		}
+	}
+}

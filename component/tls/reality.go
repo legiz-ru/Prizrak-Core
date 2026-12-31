@@ -33,12 +33,13 @@ const (
 	RealityMaxShortIDLen = 8
 
 	// The REALITY protocol uses Xray-style release bytes as a compatibility
-	// gate. These bytes represent Mihomo's tested REALITY compatibility, not
-	// Mihomo's application version: 26.11.10 is the Xray version that the
-	// Rust core's ferrum reports.
+	// gate: an Xray server turns away a client below its minClientVer or
+	// above its maxClientVer. An Xray client reports its own release, so the
+	// default is the latest Xray release (26.12.31); reality-opts client-ver
+	// overrides it per proxy.
 	realityClientVersionMajor byte = 26
-	realityClientVersionMinor byte = 11
-	realityClientVersionPatch byte = 10
+	realityClientVersionMinor byte = 12
+	realityClientVersionPatch byte = 31
 )
 
 type RealityConfig struct {
@@ -49,6 +50,9 @@ type RealityConfig struct {
 	SpiderY       [10]int64
 	Show          bool
 	KeyLogWriter  io.Writer
+	// ClientVersion is the REALITY client version the hello reports
+	// (reality-opts client-ver); zero means the default release.
+	ClientVersion [3]byte
 }
 
 func GetRealityConn(ctx context.Context, conn net.Conn, fingerprint UClientHelloID, serverName string, realityConfig *RealityConfig) (net.Conn, error) {
@@ -86,9 +90,11 @@ func GetRealityConn(ctx context.Context, conn net.Conn, fingerprint UClientHello
 		binary.BigEndian.PutUint64(hello.SessionId, uint64(ntp.Now().Unix()))
 
 		copy(hello.SessionId[8:], realityConfig.ShortID[:])
-		hello.SessionId[0] = realityClientVersionMajor
-		hello.SessionId[1] = realityClientVersionMinor
-		hello.SessionId[2] = realityClientVersionPatch
+		clientVersion := realityConfig.ClientVersion
+		if clientVersion == ([3]byte{}) {
+			clientVersion = [3]byte{realityClientVersionMajor, realityClientVersionMinor, realityClientVersionPatch}
+		}
+		copy(hello.SessionId[:3], clientVersion[:])
 
 		//log.Debugln("REALITY hello.sessionId[:16]: %v", hello.SessionId[:16])
 

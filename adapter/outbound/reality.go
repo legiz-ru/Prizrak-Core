@@ -22,6 +22,9 @@ type RealityOptions struct {
 	SpiderX       string `proxy:"spider-x,omitempty"`
 	Show          bool   `proxy:"show,omitempty"`
 	MasterKeyLog  string `proxy:"master-key-log,omitempty"`
+	// ClientVer is the REALITY client version to report, "x.y.z" as Xray
+	// releases are numbered; unset, the latest Xray release the core knows.
+	ClientVer string `proxy:"client-ver,omitempty"`
 }
 
 func (o RealityOptions) Parse() (*tlsC.RealityConfig, error) {
@@ -62,6 +65,12 @@ func (o RealityOptions) Parse() (*tlsC.RealityConfig, error) {
 			return nil, err
 		}
 		config.Show = o.Show
+		if o.ClientVer != "" {
+			config.ClientVersion, err = parseRealityClientVer(o.ClientVer)
+			if err != nil {
+				return nil, err
+			}
+		}
 		if o.MasterKeyLog != "" && o.MasterKeyLog != "none" {
 			config.KeyLogWriter, err = os.OpenFile(o.MasterKeyLog, os.O_CREATE|os.O_RDWR|os.O_APPEND, 0o644)
 			if err != nil {
@@ -72,6 +81,27 @@ func (o RealityOptions) Parse() (*tlsC.RealityConfig, error) {
 		return config, nil
 	}
 	return nil, nil
+}
+
+// parseRealityClientVer reads "x.y.z" with each part in 0..255, as Xray's
+// minClientVer and maxClientVer are written.
+func parseRealityClientVer(value string) ([3]byte, error) {
+	var version [3]byte
+	parts := strings.Split(strings.TrimSpace(value), ".")
+	if len(parts) != 3 {
+		return version, fmt.Errorf("invalid REALITY client-ver %q: want x.y.z", value)
+	}
+	for i, part := range parts {
+		n, err := strconv.ParseUint(part, 10, 8)
+		if err != nil {
+			return version, fmt.Errorf("invalid REALITY client-ver %q: each part is 0..255", value)
+		}
+		version[i] = byte(n)
+	}
+	if version == ([3]byte{}) {
+		return version, fmt.Errorf("invalid REALITY client-ver %q", value)
+	}
+	return version, nil
 }
 
 func parseRealitySpider(value string) (string, [10]int64, error) {

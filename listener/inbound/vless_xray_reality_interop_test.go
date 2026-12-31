@@ -105,8 +105,8 @@ func TestVLESSRealityXrayInterop(t *testing.T) {
 	}
 }
 
-// Our client sends REALITY version 26.11.10: an Xray server with
-// minClientVer 26.11.10 accepts it and one with maxClientVer 26.11.9 turns it
+// Our client sends REALITY version 26.12.31: an Xray server with
+// minClientVer 26.12.31 accepts it and one with maxClientVer 26.12.30 turns it
 // away.
 func TestVLESSRealityXrayServerClientVersion(t *testing.T) {
 	xrayBinary := os.Getenv("XRAY_BINARY")
@@ -125,10 +125,10 @@ func TestVLESSRealityXrayServerClientVersion(t *testing.T) {
 		settings map[string]any
 		accepted bool
 	}{
-		{name: "minClientVer 26.11.10", settings: map[string]any{"minClientVer": "26.11.10"}, accepted: true},
-		{name: "maxClientVer 26.11.10", settings: map[string]any{"maxClientVer": "26.11.10"}, accepted: true},
-		{name: "minClientVer 26.11.11", settings: map[string]any{"minClientVer": "26.11.11"}},
-		{name: "maxClientVer 26.11.9", settings: map[string]any{"maxClientVer": "26.11.9"}},
+		{name: "minClientVer 26.12.31", settings: map[string]any{"minClientVer": "26.12.31"}, accepted: true},
+		{name: "maxClientVer 26.12.31", settings: map[string]any{"maxClientVer": "26.12.31"}, accepted: true},
+		{name: "minClientVer 26.12.32", settings: map[string]any{"minClientVer": "26.12.32"}},
+		{name: "maxClientVer 26.12.30", settings: map[string]any{"maxClientVer": "26.12.30"}},
 	}
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
