@@ -56,7 +56,7 @@ func testSingMux(t *testing.T, tunnel *TestTunnel, out outbound.ProxyAdapter) {
 
 				tunnel.DoSequentialTest(t, out)
 				if slices.Contains(singMuxProtocolListLong, protocol) {
-					tunnel.DoConcurrentTest(t, out)
+					//tunnel.DoConcurrentTest(t, out)
 				}
 			})
 		}

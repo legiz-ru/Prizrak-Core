@@ -13,7 +13,7 @@ import (
 
 func Main(args []string) {
 	if len(args) < 1 {
-		panic("Using: generate uuid/ss-password/reality-keypair/wg-keypair/ech-keypair/vless-mlkem768/vless-x25519/sudoku-keypair")
+		panic("Using: generate uuid/ss-password/reality-keypair/wg-keypair/ech-keypair/vless-mlkem768/vless-x25519/sudoku-keypair/sudoku-v2-keypair/sudoku-v2-user")
 	}
 	switch args[0] {
 	case "uuid":
@@ -101,5 +101,30 @@ func Main(args []string) {
 		// Output: Available Private Key for client, Master Public Key for server
 		fmt.Println("PrivateKey: " + privateKey)
 		fmt.Println("PublicKey: " + publicKey)
+	case "sudoku-v2-keypair":
+		privateKey, publicKey, err := sudokuV2KeyPair()
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println("PrivateKey: " + privateKey)
+		fmt.Println("PublicKey: " + publicKey)
+		fmt.Println("-----------------------")
+		fmt.Println("      Lazy-Config      ")
+		fmt.Println("-----------------------")
+		fmt.Printf("[Server] key: \"%s\"\n", privateKey)
+		fmt.Printf("[Client] server-key: \"%s\"\n", publicKey)
+	case "sudoku-v2-user":
+		// a user's private key, and its credential for the server
+		privateKey, credential, err := sudokuV2User()
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println("PrivateKey: " + privateKey)
+		fmt.Println("Credential: " + credential)
+		fmt.Println("-----------------------")
+		fmt.Println("      Lazy-Config      ")
+		fmt.Println("-----------------------")
+		fmt.Printf("[Server] users: [{key: \"%s\"}]\n", credential)
+		fmt.Printf("[Client] key: \"%s\"\n", privateKey)
 	}
 }
