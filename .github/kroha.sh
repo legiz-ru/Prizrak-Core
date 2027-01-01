@@ -18,7 +18,7 @@ set -euo pipefail
 
 # Everything a router needs stays; these leave the build. gVisor is left out
 # by not setting with_gvisor: the TUN stacks mips (the default) and system stay.
-KROHA_TAGS="with_low_memory,no_tailscale,no_zerotier,no_easytier,no_openvpn,no_masque,no_mieru,no_sudoku,no_trusttunnel,no_shadowquic,no_snell,no_ssr,no_anytls"
+KROHA_TAGS="with_low_memory,no_tailscale,no_zerotier,no_easytier,no_openvpn,no_masque,no_mieru,no_sudoku,no_trusttunnel,no_shadowquic,no_snell,no_ssr,no_anytls,no_naive"
 
 if [ "$#" -lt 2 ]; then
 	sed -n '2,16p' "$0" >&2
